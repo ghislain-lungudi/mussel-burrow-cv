@@ -1,9 +1,16 @@
+function detect_events_v10(d,series,variant)
+if nargin<1, d=2; end
+paths=study_paths(d);
+if nargin<2, series='auto'; end
+if nargin<3, variant='full'; end
+series=validatestring(series,{'manual','auto'});
+variant=validatestring(variant,{'full','simple_detector','no_multiscale','no_adaptive_thresholds','no_qa_logic','no_bio_evidence'});
 
 
-clear; clc; close all;
+
 %                  BASELINE / ABLATION SWITCHES
 % ======================================================================
-cfg.variant = 'full';
+cfg.variant = variant;
 % Options:
 %   ''full''
 %   ''simple_detector''
@@ -18,18 +25,16 @@ fprintf('\n================ DETECTOR VARIANT ================\n');
 disp(cfg);
 
 % ---------------------- INPUT ----------------------------------------
-in_csv = 'E:\Computer vision Paper\dataset_3\manual_dataset3_detector_input.csv';
+in_csv = paths.(series);
 T = readtable(in_csv);
 
 t_s    = T.time_s(:);
 D_in   = T.burrow_smooth_mm(:);
 v_mmps = T.dBurrow_dt_mmps(:);   % kept for backward compat; effort now uses D_ref
 
-if ismember('mask_detected', T.Properties.VariableNames)
-    detected = logical(T.mask_detected(:));
-else
-    detected = true(size(t_s));
-end
+assert(ismember('mask_detected',T.Properties.VariableNames) && all(ismember(T.mask_detected,[0 1])), ...
+    'A binary mask_detected column is required.');
+detected=logical(T.mask_detected(:));
 
 if any(~isfinite(t_s)) || numel(t_s) < 10
     error('time_s is missing/invalid or too short.');
@@ -295,7 +300,8 @@ for kk = 1:numel(kStart_grid)
     end
 end
 
-[out_dir,~,~] = fileparts(in_csv);
+out_dir=fullfile(paths.out,'Detector',series,variant);
+if ~isfolder(out_dir), mkdir(out_dir); end
 grid_csv = fullfile(out_dir, 'tuning_grid_results_v10.csv');
 writetable(gridRows, grid_csv);
 
@@ -420,10 +426,10 @@ else
 end
 
 % ---------------------- SAVE OUTPUTS ---------------------------------
-bur_csv   = fullfile(out_dir, 'manual_dataset3_burrowing_events_summary_minutes.csv');
-res_csv   = fullfile(out_dir, 'manual_dataset3_resurfacing_events_summary_minutes.csv');
-all_csv   = fullfile(out_dir, 'manual_dataset3_behavior_bouts_all_minutes.csv');
-trial_csv = fullfile(out_dir, 'manual_dataset3_behavior_trial_summary_minutes.csv');
+bur_csv   = fullfile(out_dir, 'burrowing_events_summary_minutes.csv');
+res_csv   = fullfile(out_dir, 'resurfacing_events_summary_minutes.csv');
+all_csv   = fullfile(out_dir, 'behavior_bouts_all_minutes.csv');
+trial_csv = fullfile(out_dir, 'behavior_trial_summary_minutes.csv');
 
 writetable(bur_final, bur_csv);
 writetable(res_final, res_csv);
@@ -556,6 +562,8 @@ fprintf('Saved Fig_v10_*.png/.fig\n');
 % ===================================================================
 
 % ----- [v10-4] HAMPEL FILTER: shorter window (15s default) --------
+end
+
 function D_out = hampelFilter(D_in, dt, win_s, k)
 D_out = D_in(:); n = numel(D_out);
 half_win = max(3, round(win_s / dt));   % [v10-4] typically 7 frames at 0.5 Hz

@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.0.0]
+
+- Use B-numbered frames, dataset-specific scales and relative paths.
+- The tracker and detector now take function arguments and default to the full method.
+- Require explicit detection flags and separate new results from archived measurements.
+- Include both validation intervals and the Dataset 2 ablation comparisons.
+
 ## [1.0.0] — 2026-04-24
 
 Initial public release accompanying the submission of the manuscript to

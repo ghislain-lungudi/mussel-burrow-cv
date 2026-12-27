@@ -1,5 +1,7 @@
 # Annotation guide
 
+> Original annotation protocol. For new annotations use the current [file instructions](../code/annotation/README.md). For the deposited consensus and validation results see the [analysis guide](../code/README.txt).
+
 This is the written protocol used to produce the manual shell-top reference
 for the adjudicated validation subset of Dataset 2 (1001 frames) and for
 the Dataset 3 held-out validation interval (6001 frames, frames

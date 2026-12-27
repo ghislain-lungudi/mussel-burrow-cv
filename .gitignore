@@ -60,3 +60,7 @@ venv/
 /data/dataset1_full/
 /data/dataset2_full/
 /data/dataset3_full/
+
+/code/Dataset */
+/code/Reanalysis/
+!data/validation.zip

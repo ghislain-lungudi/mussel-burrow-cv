@@ -1,9 +1,16 @@
+function mussel_tracker_v9(d,variant)
+if nargin<1, d=2; end
+paths=study_paths(d);
+if nargin<2, variant='full'; end
+variant=validatestring(variant,{'full','template_only','no_edge_refinement','motion_only','no_feature_support','no_confidence_logic','no_recovery_logic'});
+runDir=fullfile(paths.out,'Tracker',variant);
+if ~isfolder(runDir), mkdir(runDir); end
 
 
-clear; close all; clc;
+
 %                     BASELINE / ABLATION SWITCHES
 % ======================================================================
-cfg.variant = 'no_edge_refinement';
+cfg.variant = variant;
 % Options:
 %   ''full''
 %   ''template_only''
@@ -22,10 +29,10 @@ disp(cfg);
 %                         USER PARAMETERS
 % =====================================================================
 
-params.folder          = 'E:\Computer vision Paper\dataset_2\subset_1';
-params.pattern         = 'Image*.tif';
+params.folder = paths.base;
+params.pattern         = 'B*.tif';
 params.frame_rate      = 0.5;          % Hz
-params.mm_per_px       = 1/35.19;
+params.mm_per_px = paths.scale;
 
 params.mussel_length_px = [];
 params.mussel_length_mm = 81.33;
@@ -65,10 +72,10 @@ params.roi_filename           = 'roi_mask.mat';
 params.interactive_reseed     = true;
 
 params.save_overlay_video      = false;
-params.overlay_video_name      = fullfile(params.folder,'overlay_QA.mp4');
-params.output_csv              = fullfile(params.folder,'no_edge_refinement_results.csv');
-params.plot_image_burrow       = fullfile(params.folder,'no_edge_refinement_plots.png');
-params.plot_image_top_y        = fullfile(params.folder,'no_edge_refinement_plots.png');
+params.overlay_video_name = fullfile(runDir,'overlay_QA.mp4');
+params.output_csv = fullfile(runDir,'tracker_results.csv');
+params.plot_image_burrow = fullfile(runDir,'burrow.png');
+params.plot_image_top_y = fullfile(runDir,'top_y.png');
 
 params.use_roi_bbox_crop   = true;
 params.use_pixelregion_tif = true;
@@ -266,7 +273,7 @@ if isempty(roiMask)
     roiMask = roipoly; close;
     if isempty(roiMask), error('No ROI drawn. Aborting.'); end
     roiMask = logical(roiMask);
-    save(roi_file, 'roiMask');
+    roi_file=fullfile(runDir,params.roi_filename); save(roi_file, 'roiMask');
     fprintf('Saved ROI mask to %s\n', roi_file);
 end
 
@@ -374,7 +381,7 @@ if isempty(bedModel)
             try, close(gcf); catch, end
         end
     end
-    save(bed_file, 'bedModel');
+    bed_file=fullfile(runDir,params.bed.line_filename); save(bed_file, 'bedModel');
     fprintf('Saved bed model to %s\n', bed_file);
 else
     fprintf('Loaded saved bed model from %s\n', bed_file);
@@ -919,6 +926,8 @@ fprintf('Done.\n');
 % The frozen samples are replaced by PCHIP interpolation anchored to
 % the last valid sample before and the first valid sample after each run.
 % ------------------------------------------------------------------
+end
+
 function top_y_out = applyPlateauGuard(top_y_in, mask_det, params)
 top_y_out = top_y_in;
 N = numel(top_y_in);

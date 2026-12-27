@@ -1,6 +1,6 @@
 {
   "title": "mussel-burrow-cv: a computer vision framework for quantifying freshwater mussel burrowing under hydraulic flume conditions from side-view image sequences",
-  "description": "MATLAB source code, validation tables, and annotation guide accompanying the manuscript 'A computer vision framework for quantifying freshwater mussel burrowing under hydraulic flume conditions from side-view image sequences' submitted to Ecological Informatics. Includes the frame-wise shell-top tracker with jump and plateau guards, the multiscale quality-aware burrowing/resurfacing detector, and the frozen auto-tracker CSV for the Dataset 2 adjudicated validation subset used to produce the reported trajectory-level, event-level, and trial-level metrics.",
+  "description": "MATLAB programs for tracking freshwater mussel shells, detecting burrowing and resurfacing, and checking the results for two validation intervals. The associated image sequences and measurements are archived at https://doi.org/10.5281/zenodo.25584748",
   "upload_type": "software",
   "creators": [
     {
@@ -17,10 +17,9 @@
       "affiliation": "Department of Civil and Environmental Engineering, University of Missouri"
     },
     {
-      "name": "McMurray, Steve",
+      "name": "McMurray, Stephen",
       "affiliation": "Missouri Department of Conservation"
     }
-   
   ],
   "keywords": [
     "computer vision",

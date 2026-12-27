@@ -20,8 +20,10 @@ clear; close all; clc;
 %                         USER PARAMETERS
 % ======================================================================
 
-params.folder                    = 'E:\Computer vision Paper\dataset_2\subset_1';
-params.pattern                   = 'Image*.tif';
+params.folder = uigetdir(pwd,'Choose a separate working folder with B frames');
+assert(ischar(params.folder),'No folder selected.');
+assert(~isfile(fullfile(params.folder,'consensus_annotations_dataset3.csv')) && ~isfolder(fullfile(params.folder,'frame_validation_outputs')), 'Use a separate folder for new annotations.');
+params.pattern                   = 'B*.tif';
 
 params.a1_csv                    = fullfile(params.folder, 'manual_annotations_A1.csv');
 params.a2_csv                    = fullfile(params.folder, 'manual_annotations_A2.csv');
